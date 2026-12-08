@@ -20,7 +20,7 @@ import com.sepaqr.pay.BuildConfig
 /** Öffentliche Adressen, die im Info-Dialog verlinkt werden. */
 object AppLinks {
     const val FDROID = "https://f-droid.org/packages/com.sepaqr.pay/"
-    const val GITHUB = "https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay"
+    const val GITHUB = "https://github.com/tobuff/SEPAQR-Pay"
 }
 
 private fun openLink(context: Context, url: String) {

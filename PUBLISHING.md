@@ -20,19 +20,14 @@ The repository root is the `SEPAQR Pay` folder itself, i.e. `gradlew` sits next 
 
 ## 1. GitHub
 
-### Create the repository
+The project lives at <https://github.com/tobuff/SEPAQR-Pay>; `origin` points there and
+`main` plus the tag `v1.0` are pushed.
 
-1. Create an empty repository named `SEPAQR-Pay` on GitHub. Do not add a README, licence
-   or `.gitignore` there.
-2. Replace `YOUR_GITHUB_USERNAME` in `fdroid/com.sepaqr.pay.yml` and the placeholders in
-   the links you want to add (`README.md` has none yet).
-
-### Push
+### Push a new commit
 
 ```bash
 cd "SEPAQR Pay"
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay.git
-git push -u origin main
+git push origin main
 ```
 
 ### Release signing secrets
@@ -81,10 +76,10 @@ app has no network permission.
 
 1. Fork <https://gitlab.com/fdroid/fdroiddata> on GitLab and create a branch.
 2. Copy `fdroid/com.sepaqr.pay.yml` to `metadata/com.sepaqr.pay.yml` in the fork.
-3. Fill in `YOUR_GITHUB_USERNAME`, `AuthorName`, `AuthorEmail` and set `Builds.commit` to
-   the commit hash of the release (the tag `v1.0` is used by default). Tags are required:
-   `UpdateCheckMode: Tags` and `AutoUpdateMode: Version` make F-Droid pick up new versions
-   automatically.
+3. `AuthorName`, `AuthorEmail` and the URLs are already filled in; `Builds.commit` points
+   at the tag `v1.0` (replace it with the commit hash if a reviewer asks for one). Tags are
+   required twice over: `UpdateCheckMode: Tags` and `AutoUpdateMode: Version` make F-Droid
+   pick up new versions automatically.
 4. Run the checks if you have the tools installed:
    `fdroid lint com.sepaqr.pay.yml` and `fdroid build --verbose com.sepaqr.pay.yml`.
 5. Commit, push to your fork and open a merge request against `fdroiddata` that adds the

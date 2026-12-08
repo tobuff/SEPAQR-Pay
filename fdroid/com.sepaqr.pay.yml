@@ -2,24 +2,24 @@
 #
 # Copy this file into your fork of the fdroiddata repository as
 #   metadata/com.sepaqr.pay.yml
-# and replace YOUR_GITHUB_USERNAME (and AuthorName/AuthorEmail) as well as
-# Builds.commit with the commit hash of the tagged release.
+# Builds.commit currently points at the tag v1.0; replace it with the commit
+# hash if a reviewer asks for one.
 # See PUBLISHING.md for the full submission walkthrough.
 
 Categories:
   - Money
 License: GPL-3.0-or-later
-AuthorName: YOUR_NAME
-AuthorEmail: YOUR_EMAIL
-WebSite: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay
-SourceCode: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay
-IssueTracker: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay/issues
-Changelog: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay/releases
+AuthorName: tobuff
+AuthorEmail: 365964527+tobuff@users.noreply.github.com
+WebSite: https://github.com/tobuff/SEPAQR-Pay
+SourceCode: https://github.com/tobuff/SEPAQR-Pay
+IssueTracker: https://github.com/tobuff/SEPAQR-Pay/issues
+Changelog: https://github.com/tobuff/SEPAQR-Pay/releases
 
 AutoName: SEPAQR Pay
 
 RepoType: git
-Repo: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay.git
+Repo: https://github.com/tobuff/SEPAQR-Pay.git
 
 Builds:
   - versionName: '1.0'
