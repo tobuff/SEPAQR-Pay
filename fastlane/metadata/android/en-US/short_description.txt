@@ -1,1 +1,1 @@
-Create and show SEPA payment QR codes on your screen for easy bank transfers.
+Create and show SEPA payment QR codes on your screen for easy bank transfers
