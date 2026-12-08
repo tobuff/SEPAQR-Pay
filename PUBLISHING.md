@@ -96,8 +96,15 @@ app has no network permission.
 5. Commit, push to your fork and open a merge request against `fdroiddata` that adds the
    file. The title and the description are ready to paste in
    [`fdroid/MERGE_REQUEST.md`](fdroid/MERGE_REQUEST.md).
-6. Answer the reviewer questions. The first review takes a few weeks; after the merge the
+6. The merge request for `1.0` is <https://gitlab.com/fdroid/fdroiddata/-/merge_requests/61250>.
+   It comes from the fork `tobuff/fdroiddata`, branch `add-sepaqr-pay`; further commits on
+   that branch show up in the same merge request.
+7. Answer the reviewer questions. The first review takes a few weeks; after the merge the
    app appears in the F-Droid repository with the next index update.
+
+Creating a fork merge request through the API only works against the *fork* project with
+`target_project_id` set to the upstream project id; the same call against `fdroiddata`
+answers with `403 Forbidden`.
 
 The recipe assumes a standard Gradle build (`assembleRelease` is F-Droid's default) and
 `versionCode`/`versionName` in `app/build.gradle.kts`, which `UpdateCheckData` parses.
