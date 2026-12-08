@@ -1,0 +1,1 @@
+Offline SEPA QR code (GiroCode) generator for your accounts and amounts.

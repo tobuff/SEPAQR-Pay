@@ -1,0 +1,35 @@
+# F-Droid build recipe for SEPAQR Pay.
+#
+# Copy this file into your fork of the fdroiddata repository as
+#   metadata/com.sepaqr.pay.yml
+# and replace YOUR_GITHUB_USERNAME (and AuthorName/AuthorEmail) as well as
+# Builds.commit with the commit hash of the tagged release.
+# See PUBLISHING.md for the full submission walkthrough.
+
+Categories:
+  - Money
+License: GPL-3.0-or-later
+AuthorName: YOUR_NAME
+AuthorEmail: YOUR_EMAIL
+WebSite: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay
+SourceCode: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay
+IssueTracker: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay/issues
+Changelog: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay/releases
+
+AutoName: SEPAQR Pay
+
+RepoType: git
+Repo: https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay.git
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: v1.0
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: app/build.gradle.kts|versionCode = (\d+)|.|versionName = "([^"]+)"
+CurrentVersion: '1.0'
+CurrentVersionCode: 1

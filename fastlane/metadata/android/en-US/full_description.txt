@@ -1,0 +1,20 @@
+SEPAQR Pay creates SEPA QR codes (GiroCode, EPC 069-12) from data that you store on the device.
+
+Save your accounts once, add the payment purposes and amounts you use often, pick one of each and the app shows a full-screen QR code that a banking app can scan to fill in the transfer. No typing of IBANs, no copy and paste.
+
+Everything works offline. The app has no network permission and asks for no other permissions either, so accounts, purposes and amounts never leave the device.
+
+Features:
+- Save any number of accounts with account name, recipient name and IBAN.
+- The IBAN is validated with the Modulo-97 check digit and shown in groups of four while typing.
+- Store frequent payment purposes and amounts per account, or enter a custom one for a single payment.
+- Reorder accounts, purposes and amounts with a long press and drag.
+- The QR code fills the screen at 100 % brightness, the screen stays on while it is shown.
+- A summary of the encoded data is displayed under the code, so you can check recipient, IBAN, purpose and amount before scanning.
+- Supports light and dark theme.
+
+The code follows EPC 069-12: service tag BCD, version 002, UTF-8, SEPA credit transfer, optional BIC, recipient, IBAN, amount and remittance information. Amounts from 0.01 to 999,999.99 EUR are supported.
+
+The app only creates the code. Whether a bank accepts it and which data it takes over is decided by the banking app; always check amount and recipient there before sending.
+
+The app is free software under the GNU General Public License v3.0 or later.

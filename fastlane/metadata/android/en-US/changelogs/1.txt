@@ -1,0 +1,6 @@
+First release.
+
+- Save accounts, payment purposes and amounts on the device.
+- Generate a full-screen SEPA QR code (GiroCode, EPC 069-12) and scan it with a banking app.
+- Reorder entries with a long press and drag.
+- Summary of the encoded data below the QR code.
