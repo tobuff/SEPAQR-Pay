@@ -1,139 +1,66 @@
 # SEPAQR Pay
 
-An Android app that turns your saved accounts, payment purposes and amounts into a
-**SEPA QR code (GiroCode, EPC 069-12)** shown full screen, ready to be scanned by a
-banking app.
+**Create SEPA payment QR codes – quickly, easily and offline.**
 
-Everything runs offline: no network access, no permissions. Accounts, purposes and
-amounts are stored locally in the app's SharedPreferences.
+SEPAQR Pay lets you create QR codes for bank transfers that can be scanned with a banking app. Enter your payment details, display the QR code on your phone, and let someone scan it to make the transfer.
+
+No typing out long IBANs. No mistakes when copying payment details. Just scan and pay.
+
+| Accounts | QR code |
+|:---:|:---:|
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="280" alt="List of saved accounts"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="280" alt="Full-screen QR code with the payment summary"> |
 
 ## Features
 
-- Saved accounts (account name, recipient name, IBAN), purposes per account and amounts
-  per account, all stored on the device.
-- IBAN validation with the Modulo-97 check digit; the field shows the IBAN in groups of
-  four while the stored value stays unformatted.
-- Long-press and drag to reorder accounts, purposes and amounts. The new order is saved
-  immediately.
-- Full-screen QR code at 100 % screen brightness, with the screen kept on.
-- A summary of the encoded data (recipient, IBAN, purpose, amount) under the QR code.
-- Info button on the accounts screen: short about text, the app version and links to the
-  F-Droid and GitHub pages.
-- Optional release signing through a local `keystore.properties` file.
+- **Create payment QR codes** – Generate QR codes for SEPA bank transfers (GiroCode).
+- **Save your bank accounts** – Store multiple accounts and switch between them whenever you need.
+- **Save payment details** – Keep frequently used payment descriptions and amounts for quick access.
+- **Flexible payments** – Use saved details or enter a custom amount and payment description for each transfer.
+- **Easy to check** – The QR code displays a summary of the payment details, so you can verify them before someone scans it.
+- **Full-screen display** – Show your QR code clearly on your phone, with maximum screen brightness and the screen kept awake.
+- **Light and dark themes** – Choose the appearance that suits you.
 
-## How it works
+## Simple to use
 
-1. **Accounts** – list of saved accounts (account name on top, recipient and IBAN in
-   grey), `Edit` and `Delete` per entry, `+` at the top. On first start it shows the grey
-   hint “Add a new account to get started.”
-2. **New/Edit account** – three fields: account name, recipient name, IBAN;
-   `Cancel` / `Save`.
-3. **Purposes** – payment purposes of the account, `Edit` / `Delete` per entry, `+` at the
-   top. At the bottom the wide button `Enter custom purpose`.
-4. **Purpose / Custom purpose** – multi-line text field with `Cancel`/`Save` or
-   `Back`/`Next`. A custom purpose is not saved.
-5. **Amounts** – saved amounts of the account, `Edit` / `Delete`, `+` at the top, at the
-   bottom `Enter custom amount` (a custom amount is not saved).
-6. **QR code** – GiroCode filling the screen on a white background, window brightness at
-   100 %, screen stays on. Below it a summary of the encoded data and the button `Done`.
+1. Add your bank account and enter your IBAN and account holder name.
+2. Select an account and enter the payment amount and description.
+3. Display the generated QR code.
+4. The other person scans it with their banking app and confirms the transfer.
 
-In all three lists the order can be changed: press and hold an entry, then drag it up or
-down. The new order is saved immediately.
+The QR code contains the payment details. The actual transfer is completed through the other person's banking app.
 
-## Validation
+## Private by design
 
-- **IBAN**: structure and Modulo-97 check digit; spaces and lower case are normalised.
-- **Recipient name**: required, max. 70 characters, no line breaks.
-- **Account name**: required, max. 40 characters (display only, not part of the code).
-- **Purpose**: required, max. 140 characters, single line (line breaks become spaces), no
-  control characters or emoji. The EPC 069-12 character set is respected; umlauts and
-  common punctuation such as `&` are allowed as well, because the payload is UTF-8.
-- **Amount**: `12`, `12,50` or `12.50`, 0.01–999,999.99 EUR, at most two decimals.
+SEPAQR Pay works entirely offline.
 
-## Building
+- No registration or user account required.
+- No login, API keys or access to banking services required.
+- No internet connection required.
+- No permissions required.
+- Your saved accounts and payment details stay on your device.
 
-Requirements: JDK 17 and the Android SDK (Android Studio or `ANDROID_HOME` set).
+SEPAQR Pay does not initiate bank transfers. It simply creates a QR code containing the payment information.
+
+## Download
+
+- **F-Droid:** Coming soon
+- **GitHub:** [View the project and source code](https://github.com/tobuff/SEPAQR-Pay)
+
+## Building from source
+
+Requirements:
+- JDK 17
+- Android SDK
+
+Clone the repository and build the app:
 
 ```bash
-./gradlew assembleDebug        # APK in app/build/outputs/apk/debug/
-./gradlew installDebug         # to a connected device or emulator
+git clone https://github.com/tobuff/SEPAQR-Pay.git
+cd SEPAQR-Pay
+./gradlew assembleDebug
 ```
 
-Or open the folder in Android Studio, run the Gradle sync and press **Run**.
-
-Stack: Kotlin 2.0.21, AGP 8.7.2, Gradle 8.9, Compose BOM 2024.10.01, minSdk 26,
-targetSdk/compileSdk 35, QR generation via `com.google.zxing:core`.
-
-### Signed release build
-
-`assembleRelease` builds an unsigned APK unless a `keystore.properties` file exists in the
-project root:
-
-```properties
-storeFile=release.jks
-storePassword=changeit
-keyAlias=sepaqr
-keyPassword=changeit
-```
-
-Copy `keystore.properties.example` and adjust the values. The keystore and the properties
-file are ignored by git and must never be committed.
-
-```bash
-./gradlew assembleRelease      # app/build/outputs/apk/release/
-```
-
-Bump `versionCode` (and `versionName`) in `app/build.gradle.kts` for every release.
-
-## Project layout
-
-```
-app/src/main/java/com/sepaqr/pay/
-  MainActivity.kt            Activity + theme
-  data/Models.kt             Account, Purpose, Amount
-  data/AccountStore.kt       JSON persistence in SharedPreferences
-  sepa/SepaQr.kt             EPC 069-12 payload, IBAN/amount/text validation
-  qr/QrEncoder.kt            ZXing -> Bitmap
-  ui/App.kt                  Navigation (accounts -> purposes -> amounts -> QR)
-  ui/AccountsScreen.kt       account list
-  ui/AccountFormScreen.kt    create/edit an account
-  ui/PurposesScreen.kt       purpose list, purpose form, custom purpose
-  ui/AmountsScreen.kt        amount list, amount form, custom amount
-  ui/QrScreen.kt             full-screen QR at 100 % brightness, data summary
-  ui/Common.kt               screen/form scaffolds, cards, dialogs, IBAN field
-  ui/Info.kt                 about dialog with version and store links
-  ui/Reorder.kt              reorder by long press (all lists)
-  ui/Theme.kt                Material 3 colour scheme
-fastlane/metadata/android/   store metadata used by F-Droid
-logo.png                    source artwork for the launcher icon
-fdroid/com.sepaqr.pay.yml    build recipe for the fdroiddata repository
-```
-
-## Publishing
-
-GitHub and F-Droid setup, tagging and the store metadata are described in
-[PUBLISHING.md](PUBLISHING.md).
-
-## QR payload (EPC 069-12)
-
-The QR content consists of LF-separated lines:
-
-| # | Field | Content |
-|---|-------|---------|
-| 1 | Service tag | `BCD` |
-| 2 | Version | `002` |
-| 3 | Character set | `1` (UTF-8) |
-| 4 | Function | `SCT` |
-| 5 | BIC | empty – optional since 2016, banks resolve it from the IBAN |
-| 6 | Recipient | max. 70 |
-| 7 | IBAN | without spaces |
-| 8 | Amount | `EUR12.50`, max. 12 characters |
-| 9 | Purpose code | empty |
-| 10 | Structured reference | empty |
-| 11 | Remittance information | max. 140 |
-
-Trailing empty fields are omitted, empty fields in between remain as an empty line. There
-is no LF after the last filled field.
+The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. With a connected device or emulator, `./gradlew installDebug` installs it directly.
 
 ## License
 
@@ -141,6 +68,4 @@ GNU General Public License v3.0 or later – see [LICENSE](LICENSE).
 
 ## Disclaimer
 
-The app only creates the code. Whether a bank accepts it and which data it takes over is
-decided by the respective banking app. Always check amount and recipient in the banking
-app before sending.
+The app only creates the code. Whether a bank accepts it and which data it takes over is decided by the respective banking app. Always check amount and recipient in the banking app before sending.
