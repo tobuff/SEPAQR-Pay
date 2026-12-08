@@ -17,6 +17,7 @@ IssueTracker: https://github.com/tobuff/SEPAQR-Pay/issues
 Changelog: https://github.com/tobuff/SEPAQR-Pay/releases
 
 AutoName: SEPAQR Pay
+Summary: Create and show SEPA payment QR codes on your screen for easy bank transfers.
 
 RepoType: git
 Repo: https://github.com/tobuff/SEPAQR-Pay.git
