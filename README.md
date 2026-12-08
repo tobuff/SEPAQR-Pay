@@ -18,7 +18,7 @@ No typing out long IBANs. No mistakes when copying payment details. Just scan an
 
 | Accounts | QR code |
 |:---:|:---:|
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="280" alt="List of saved accounts"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="280" alt="Full-screen QR code with the payment summary"> |
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="280" alt="List of saved accounts"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="280" alt="Full-screen QR code with the payment summary"> |
 
 ## Simple to use
 

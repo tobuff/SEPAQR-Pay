@@ -113,7 +113,7 @@ private fun PurposeTextField(
         placeholder = { Text("e.g. Invoice 4711") },
         minLines = 3,
         maxLines = 6,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().focusedOnStart(),
         isError = showErrors && error != null,
         supportingText = {
             Text(

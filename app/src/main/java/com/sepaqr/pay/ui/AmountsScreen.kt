@@ -126,7 +126,7 @@ private fun AmountTextField(
         placeholder = { Text("0.00") },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().focusedOnStart(),
         prefix = { Text("€") },
         isError = showErrors && error != null,
         supportingText = { if (showErrors && error != null) Text(error) },

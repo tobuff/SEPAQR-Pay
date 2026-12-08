@@ -1,0 +1,5 @@
+Version 1.1.
+
+- Saved accounts and payment details are no longer included in Android backups.
+- Screens with a single input field put the cursor in the field and open the keyboard, so
+  there is no extra tap before typing.

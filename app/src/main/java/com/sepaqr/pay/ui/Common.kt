@@ -32,8 +32,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
@@ -42,12 +47,32 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sepaqr.pay.sepa.SepaQr
+import kotlinx.coroutines.delay
 
 /** Abstand zwischen Listeneinträgen; zugleich die Tauschschwelle beim Verschieben. */
 val LIST_SPACING: Dp = 12.dp
 
 /** Höhe der durchgehenden Buttons am unteren Rand, damit das Touch-Ziel groß genug ist. */
 val BUTTON_HEIGHT: Dp = 56.dp
+
+/**
+ * Setzt den Fokus auf das einzige Eingabefeld eines Formulars und öffnet die Tastatur.
+ *
+ * Nur für Screens mit genau einem Feld gedacht: Wer den Screen öffnet, will tippen, und
+ * muss das Feld nicht erst antippen. Die kurze Verzögerung ist nötig, weil das Fenster
+ * beim ersten Frame noch nicht den Fokus hat und die Tastatur sonst nicht erscheint.
+ */
+@Composable
+fun Modifier.focusedOnStart(): Modifier {
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(focusRequester) {
+        delay(100)
+        focusRequester.requestFocus()
+        keyboard?.show()
+    }
+    return this.focusRequester(focusRequester)
+}
 
 /**
  * Rahmen für alle Screens: Titelleiste mit optionalem Zurück-Pfeil und optionalen

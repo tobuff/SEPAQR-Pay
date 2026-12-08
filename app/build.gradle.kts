@@ -25,8 +25,8 @@ android {
         minSdk = 26
         targetSdk = 35
         // Bump for every published release; F-Droid and GitHub releases depend on it.
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     signingConfigs {
