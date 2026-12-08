@@ -8,6 +8,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +38,7 @@ fun AccountsScreen(
     onMove: (Int, Int) -> Unit,
 ) {
     var pendingDelete by remember { mutableStateOf<Account?>(null) }
+    var showInfo by remember { mutableStateOf(false) }
     val reorderState = rememberReorderState(onMove)
 
     Scaffold(
@@ -44,6 +46,9 @@ fun AccountsScreen(
             TopAppBar(
                 title = { Text("Accounts") },
                 actions = {
+                    IconButton(onClick = { showInfo = true }) {
+                        Icon(Icons.Default.Info, contentDescription = "About this app")
+                    }
                     IconButton(onClick = onAdd) {
                         Icon(Icons.Default.Add, contentDescription = "Add account")
                     }
@@ -82,6 +87,10 @@ fun AccountsScreen(
                 }
             }
         }
+    }
+
+    if (showInfo) {
+        AppInfoDialog(onDismiss = { showInfo = false })
     }
 
     pendingDelete?.let { account ->

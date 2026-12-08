@@ -17,6 +17,8 @@ amounts are stored locally in the app's SharedPreferences.
   immediately.
 - Full-screen QR code at 100 % screen brightness, with the screen kept on.
 - A summary of the encoded data (recipient, IBAN, purpose, amount) under the QR code.
+- Info button on the accounts screen: short about text, the app version and links to the
+  F-Droid and GitHub pages.
 - Optional release signing through a local `keystore.properties` file.
 
 ## How it works
@@ -102,6 +104,7 @@ app/src/main/java/com/sepaqr/pay/
   ui/Reorder.kt              reorder by long press (all lists)
   ui/Theme.kt                Material 3 colour scheme
 fastlane/metadata/android/   store metadata used by F-Droid
+logo.png                    source artwork for the launcher icon
 fdroid/com.sepaqr.pay.yml    build recipe for the fdroiddata repository
 ```
 
