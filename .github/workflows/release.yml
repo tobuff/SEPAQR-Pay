@@ -55,8 +55,7 @@ jobs:
           generate_release_notes: true
           append_body: true
           body: |
-            The attached APK is built from this tag. It is only installable when the
-            release signing secrets are configured; otherwise the APK is unsigned.
-            F-Droid ships its own build signed with the F-Droid key, so the two
-            releases are not interchangeable.
+            The attached APK is built from this tag and signed with the project's release
+            key. F-Droid ships its own build signed with the F-Droid key, so the two
+            releases are not interchangeable: Android will not install one over the other.
           fail_on_unmatched_files: true

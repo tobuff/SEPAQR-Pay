@@ -51,7 +51,17 @@ keytool -genkeypair -v -keystore release.jks -alias sepaqr \
 base64 -w0 release.jks        # -> KEYSTORE_BASE64
 ```
 
+All four secrets are configured for this repository, so tagged releases come out signed.
+The key itself lives as `release.jks` in the project root, its passwords as
+`keystore.properties` next to it; git ignores both (`*.jks`, `keystore.properties`).
+**Back the two files up somewhere safe** (password manager or offline copy): without that
+key, later versions cannot be installed over an existing installation. Its certificate
+fingerprint is `SHA-256 4c084fb71ecbafd72553c17d028f0cf761e464e26c0d6d456cba2297047e7472`.
+
 Without those secrets the workflow still builds, but the APK is unsigned.
+
+If the secrets or the key are ever replaced, the same `versionCode` cannot be re-used;
+bump it and tag a new version.
 
 ### Tag a release
 
@@ -90,11 +100,12 @@ app has no network permission.
 The recipe assumes a standard Gradle build (`assembleRelease` is F-Droid's default) and
 `versionCode`/`versionName` in `app/build.gradle.kts`, which `UpdateCheckData` parses.
 
-### Screenshots (optional)
+### Screenshots
 
-Store screenshots can be added later as
-`fastlane/metadata/android/en-US/images/phoneScreenshots/1.png`, `2.png`, … (JPEG or PNG,
-portrait, at least 320 px wide). They are optional; F-Droid shows the app without them.
+The two store screenshots (account list and QR screen) live in
+`fastlane/metadata/android/en-US/images/phoneScreenshots/` as `1.jpg` and `2.jpg`.
+F-Droid reads that folder automatically. To add more, use the next numbers, portrait
+orientation and at least 320 px width.
 
 ### Signing
 
