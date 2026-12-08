@@ -53,4 +53,10 @@ jobs:
         with:
           files: app/build/outputs/apk/release/*.apk
           generate_release_notes: true
+          append_body: true
+          body: |
+            The attached APK is built from this tag. It is only installable when the
+            release signing secrets are configured; otherwise the APK is unsigned.
+            F-Droid ships its own build signed with the F-Droid key, so the two
+            releases are not interchangeable.
           fail_on_unmatched_files: true
