@@ -9,14 +9,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import com.sepaqr.pay.data.Account
 import com.sepaqr.pay.sepa.SepaQr
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountsScreen(
     accounts: List<Account>,
@@ -41,24 +34,16 @@ fun AccountsScreen(
     var showInfo by remember { mutableStateOf(false) }
     val reorderState = rememberReorderState(onMove)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Accounts") },
-                actions = {
-                    IconButton(onClick = { showInfo = true }) {
-                        Icon(Icons.Default.Info, contentDescription = "About this app")
-                    }
-                    IconButton(onClick = onAdd) {
-                        Icon(Icons.Default.Add, contentDescription = "Add account")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-            )
+    ScreenScaffold(
+        title = "Accounts",
+        tinted = true,
+        actions = {
+            IconButton(onClick = { showInfo = true }) {
+                Icon(Icons.Default.Info, contentDescription = "About this app")
+            }
+            IconButton(onClick = onAdd) {
+                Icon(Icons.Default.Add, contentDescription = "Add account")
+            }
         },
     ) { innerPadding ->
         val contentModifier = Modifier.fillMaxSize().padding(innerPadding)
@@ -68,7 +53,7 @@ fun AccountsScreen(
             LazyColumn(
                 modifier = contentModifier,
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(LIST_SPACING),
             ) {
                 itemsIndexed(accounts, key = { _, account -> account.id }) { index, account ->
                     EntryCard(

@@ -100,7 +100,8 @@ app/src/main/java/com/sepaqr/pay/
   ui/PurposesScreen.kt       purpose list, purpose form, custom purpose
   ui/AmountsScreen.kt        amount list, amount form, custom amount
   ui/QrScreen.kt             full-screen QR at 100 % brightness, data summary
-  ui/Common.kt               cards, delete dialog, form buttons, empty hint
+  ui/Common.kt               screen/form scaffolds, cards, dialogs, IBAN field
+  ui/Info.kt                 about dialog with version and store links
   ui/Reorder.kt              reorder by long press (all lists)
   ui/Theme.kt                Material 3 colour scheme
 fastlane/metadata/android/   store metadata used by F-Droid

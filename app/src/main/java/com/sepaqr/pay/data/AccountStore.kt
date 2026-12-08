@@ -7,69 +7,72 @@ import org.json.JSONObject
 /**
  * Speichert alle Konten samt Verwendungszwecken und Beträgen als JSON in den
  * SharedPreferences der App. Es wird nur lokal auf dem Gerät gespeichert.
+ *
+ * Fehlerhafte Einträge werden einzeln übersprungen: ein kaputter Datensatz darf nicht
+ * die ganze Liste unlesbar machen.
  */
 class AccountStore(context: Context) {
 
-    private val prefs = context.getSharedPreferences("sepaqr_pay", Context.MODE_PRIVATE)
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     fun load(): List<Account> {
         val raw = prefs.getString(KEY_ACCOUNTS, null) ?: return emptyList()
-        return runCatching {
-            val array = JSONArray(raw)
-            (0 until array.length()).map { index -> readAccount(array.getJSONObject(index)) }
-        }.getOrDefault(emptyList())
+        return runCatching { JSONArray(raw).mapObjects(::readAccount) }.getOrDefault(emptyList())
     }
 
     fun save(accounts: List<Account>) {
         val array = JSONArray()
-        accounts.forEach { array.put(writeAccount(it)) }
+        accounts.forEach { array.put(it.toJson()) }
         prefs.edit().putString(KEY_ACCOUNTS, array.toString()).apply()
     }
 
-    private fun writeAccount(account: Account): JSONObject {
-        val purposes = JSONArray()
-        account.purposes.forEach { purpose ->
-            purposes.put(JSONObject().put("id", purpose.id).put("text", purpose.text))
-        }
-        val amounts = JSONArray()
-        account.amounts.forEach { amount ->
-            amounts.put(JSONObject().put("id", amount.id).put("cents", amount.cents))
-        }
-        return JSONObject()
-            .put("id", account.id)
-            .put("name", account.name)
-            .put("recipient", account.recipient)
-            .put("iban", account.iban)
-            .put("purposes", purposes)
-            .put("amounts", amounts)
-    }
+    private fun readAccount(json: JSONObject): Account = Account(
+        id = json.idOrNew(),
+        name = json.optString("name"),
+        recipient = json.optString("recipient"),
+        iban = json.optString("iban"),
+        purposes = json.optJSONArray("purposes").orEmptyArray().mapObjects { item ->
+            Purpose(id = item.idOrNew(), text = item.optString("text"))
+        },
+        amounts = json.optJSONArray("amounts").orEmptyArray().mapObjects { item ->
+            Amount(id = item.idOrNew(), cents = item.optLong("cents"))
+        },
+    )
 
-    private fun readAccount(json: JSONObject): Account {
-        val purposes = mutableListOf<Purpose>()
-        val purposeArray = json.optJSONArray("purposes") ?: JSONArray()
-        for (index in 0 until purposeArray.length()) {
-            val item = purposeArray.getJSONObject(index)
-            purposes.add(Purpose(id = item.optString("id", newId()), text = item.optString("text")))
-        }
-
-        val amounts = mutableListOf<Amount>()
-        val amountArray = json.optJSONArray("amounts") ?: JSONArray()
-        for (index in 0 until amountArray.length()) {
-            val item = amountArray.getJSONObject(index)
-            amounts.add(Amount(id = item.optString("id", newId()), cents = item.optLong("cents", 0L)))
-        }
-
-        return Account(
-            id = json.optString("id", newId()),
-            name = json.optString("name"),
-            recipient = json.optString("recipient"),
-            iban = json.optString("iban"),
-            purposes = purposes,
-            amounts = amounts,
+    private fun Account.toJson(): JSONObject = JSONObject()
+        .put("id", id)
+        .put("name", name)
+        .put("recipient", recipient)
+        .put("iban", iban)
+        .put(
+            "purposes",
+            JSONArray().apply {
+                purposes.forEach { put(JSONObject().put("id", it.id).put("text", it.text)) }
+            },
         )
-    }
+        .put(
+            "amounts",
+            JSONArray().apply {
+                amounts.forEach { put(JSONObject().put("id", it.id).put("cents", it.cents)) }
+            },
+        )
 
     private companion object {
+        const val PREFS_NAME = "sepaqr_pay"
         const val KEY_ACCOUNTS = "accounts_v1"
     }
 }
+
+/** Liest jedes Objekt einzeln; ein defekter Eintrag fällt still heraus. */
+private fun <T> JSONArray.mapObjects(read: (JSONObject) -> T): List<T> =
+    (0 until length()).mapNotNull { index ->
+        runCatching { read(getJSONObject(index)) }.getOrNull()
+    }
+
+private fun JSONArray?.orEmptyArray(): JSONArray = this ?: JSONArray()
+
+/**
+ * Fehlt die ID oder ist sie leer, wird eine neue vergeben. Leere IDs würden in der Liste
+ * doppelte Schlüssel erzeugen und Compose zum Absturz bringen.
+ */
+private fun JSONObject.idOrNew(): String = optString("id").ifBlank { newId() }

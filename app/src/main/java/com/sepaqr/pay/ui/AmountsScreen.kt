@@ -5,27 +5,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +29,6 @@ import com.sepaqr.pay.data.Account
 import com.sepaqr.pay.data.Amount
 import com.sepaqr.pay.sepa.SepaQr
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AmountsScreen(
     account: Account,
@@ -55,26 +44,14 @@ fun AmountsScreen(
     var pendingDelete by remember { mutableStateOf<Amount?>(null) }
     val reorderState = rememberReorderState(onMove)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Amounts") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onAdd) {
-                        Icon(Icons.Default.Add, contentDescription = "Add amount")
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ),
-            )
+    ScreenScaffold(
+        title = "Amounts",
+        onBack = onBack,
+        tinted = true,
+        actions = {
+            IconButton(onClick = onAdd) {
+                Icon(Icons.Default.Add, contentDescription = "Add amount")
+            }
         },
     ) { innerPadding ->
         Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
@@ -87,14 +64,20 @@ fun AmountsScreen(
             )
 
             if (account.amounts.isEmpty()) {
-                EmptyHint("No saved amounts yet. Add one or enter a custom amount.", Modifier.weight(1f))
+                EmptyHint(
+                    text = "No saved amounts yet. Add one or enter a custom amount.",
+                    modifier = Modifier.weight(1f),
+                )
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(LIST_SPACING),
                 ) {
-                    itemsIndexed(account.amounts, key = { _, amount -> amount.id }) { index, amount ->
+                    itemsIndexed(
+                        items = account.amounts,
+                        key = { _, amount -> amount.id },
+                    ) { index, amount ->
                         EntryCard(
                             modifier = Modifier.reorderable(
                                 id = amount.id,
@@ -103,7 +86,6 @@ fun AmountsScreen(
                                 state = reorderState,
                             ),
                             title = SepaQr.formatCentsForDisplay(amount.cents),
-                            details = emptyList(),
                             onOpen = { onOpen(amount.cents) },
                             onEdit = { onEdit(amount) },
                             onDelete = { pendingDelete = amount },
@@ -112,23 +94,15 @@ fun AmountsScreen(
                 }
             }
 
-            Button(
-                onClick = onCustom,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(16.dp)
-                    .height(56.dp),
-            ) {
-                Text("Enter custom amount")
-            }
+            WideButton(text = "Enter custom amount", onClick = onCustom)
         }
     }
 
     pendingDelete?.let { amount ->
         DeleteDialog(
             title = "Delete amount?",
-            message = "${SepaQr.formatCentsForDisplay(amount.cents)} will be removed from this account.",
+            message = "${SepaQr.formatCentsForDisplay(amount.cents)} will be removed " +
+                "from this account.",
             onConfirm = {
                 onDelete(amount)
                 pendingDelete = null
@@ -147,7 +121,7 @@ private fun AmountTextField(
     val error = SepaQr.amountError(text)
     OutlinedTextField(
         value = text,
-        onValueChange = { onTextChange(it.filter { c -> c.isDigit() || c == '.' || c == ',' }) },
+        onValueChange = { onTextChange(it.filter { char -> char.isDigit() || char == '.' || char == ',' }) },
         label = { Text("Amount") },
         placeholder = { Text("0.00") },
         singleLine = true,
@@ -159,7 +133,6 @@ private fun AmountTextField(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AmountFormScreen(
     title: String,
@@ -168,51 +141,23 @@ fun AmountFormScreen(
     onSave: (Long) -> Unit,
 ) {
     var text by rememberSaveable(initialCents) {
-        mutableStateOf(initialCents?.let { SepaQr.formatCentsForCode(it).removePrefix("EUR") } ?: "")
+        mutableStateOf(initialCents?.let(SepaQr::formatCentsForInput).orEmpty())
     }
     var showErrors by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    IconButton(onClick = onCancel) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-            )
+    FormScaffold(
+        title = title,
+        hint = "Amounts from ${SepaQr.AMOUNT_RANGE} euro, at most two decimals.",
+        onCancel = onCancel,
+        onConfirm = {
+            showErrors = true
+            SepaQr.parseAmountToCents(text)?.let(onSave)
         },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            AmountTextField(text = text, onTextChange = { text = it }, showErrors = showErrors)
-            FormActions(
-                modifier = Modifier.navigationBarsPadding().padding(top = 12.dp),
-                cancelLabel = "Cancel",
-                confirmLabel = "Save",
-                onCancel = onCancel,
-                onConfirm = {
-                    showErrors = true
-                    SepaQr.parseAmountToCents(text)?.let(onSave)
-                },
-            )
-            Text(
-                text = "Amounts from 0.01 to 999999.99 euro, at most two decimals.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    ) {
+        AmountTextField(text = text, onTextChange = { text = it }, showErrors = showErrors)
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomAmountScreen(
     onBack: () -> Unit,
@@ -221,42 +166,17 @@ fun CustomAmountScreen(
     var text by rememberSaveable { mutableStateOf("") }
     var showErrors by remember { mutableStateOf(false) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Custom amount") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-            )
+    FormScaffold(
+        title = "Custom amount",
+        hint = "This amount is used for the QR code only and is not saved.",
+        onCancel = onBack,
+        onConfirm = {
+            showErrors = true
+            SepaQr.parseAmountToCents(text)?.let(onNext)
         },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            AmountTextField(text = text, onTextChange = { text = it }, showErrors = showErrors)
-            FormActions(
-                modifier = Modifier.navigationBarsPadding().padding(top = 12.dp),
-                cancelLabel = "Back",
-                confirmLabel = "Next",
-                onCancel = onBack,
-                onConfirm = {
-                    showErrors = true
-                    SepaQr.parseAmountToCents(text)?.let(onNext)
-                },
-            )
-            Text(
-                text = "This amount is used for the QR code only and is not saved.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        cancelLabel = "Back",
+        confirmLabel = "Next",
+    ) {
+        AmountTextField(text = text, onTextChange = { text = it }, showErrors = showErrors)
     }
 }

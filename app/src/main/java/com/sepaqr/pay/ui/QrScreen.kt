@@ -94,14 +94,22 @@ fun QrScreen(
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 contentAlignment = Alignment.Center,
             ) {
-                Image(
-                    bitmap = qrImage,
-                    contentDescription = "SEPA QR code",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(1f),
-                    filterQuality = FilterQuality.None,
-                )
+                if (qrImage != null) {
+                    Image(
+                        bitmap = qrImage,
+                        contentDescription = "SEPA QR code",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f),
+                        filterQuality = FilterQuality.None,
+                    )
+                } else {
+                    Text(
+                        text = "The QR code could not be generated.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = Color(0xFF1B1B1B),
+                    )
+                }
             }
 
             QrSummary(recipient = recipient, iban = iban, purpose = purpose, cents = cents)

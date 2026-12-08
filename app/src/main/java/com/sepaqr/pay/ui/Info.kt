@@ -12,27 +12,22 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.sepaqr.pay.BuildConfig
 
-/** Public addresses shown in the info dialog. */
+/** Öffentliche Adressen, die im Info-Dialog verlinkt werden. */
 object AppLinks {
     const val FDROID = "https://f-droid.org/packages/com.sepaqr.pay/"
     const val GITHUB = "https://github.com/YOUR_GITHUB_USERNAME/SEPAQR-Pay"
 }
 
-private fun versionName(context: Context): String =
-    runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName
-    }.getOrNull().orEmpty()
-
 private fun openLink(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (_: ActivityNotFoundException) {
-        // No browser installed; nothing sensible to do here.
+        // Kein Browser installiert; hier gibt es nichts Sinnvolles zu tun.
     }
 }
 
@@ -51,19 +46,16 @@ private fun LinkButton(label: String, url: String) {
     }
 }
 
-/** Short, general information about the app plus links to its F-Droid and GitHub pages. */
+/** Kurze, allgemeine Informationen zur App plus Links zu F-Droid und GitHub. */
 @Composable
 fun AppInfoDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    val version = remember(context) { versionName(context) }
-
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("About SEPAQR Pay") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    text = if (version.isBlank()) "Version" else "Version $version",
+                    text = "Version ${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

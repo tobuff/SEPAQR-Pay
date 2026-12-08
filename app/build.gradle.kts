@@ -66,6 +66,8 @@ android {
 
     buildFeatures {
         compose = true
+        // BuildConfig.VERSION_NAME is shown in the info dialog.
+        buildConfig = true
     }
 }
 

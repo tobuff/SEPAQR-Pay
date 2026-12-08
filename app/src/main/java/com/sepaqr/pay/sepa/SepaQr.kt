@@ -27,9 +27,13 @@ object SepaQr {
     const val MAX_NAME = 70
     const val MAX_PURPOSE = 140
     const val MAX_ACCOUNT_NAME = 40
+    const val MAX_IBAN = 34
 
-    /** Obergrenze laut Spezifikation: 12 Zeichen inklusive "EUR" im Betragsfeld. */
-    const val MAX_AMOUNT_CENTS = 99_999_999L
+    /** Betragsgrenzen laut Spezifikation: 12 Zeichen im Betragsfeld inklusive "EUR". */
+    private const val MAX_AMOUNT_CENTS = 99_999_999L
+
+    /** Für Hinweistexte in der Oberfläche, z. B. "0.01 to 999999.99". */
+    const val AMOUNT_RANGE = "0.01 to 999999.99"
 
     private val IBAN_PATTERN = Regex("^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$")
     private val AMOUNT_PATTERN = Regex("^[0-9]{1,6}(\\.[0-9]{0,2})?$")
@@ -46,7 +50,7 @@ object SepaQr {
 
     /** IBAN in Vierergruppen für die Anzeige. */
     fun formatIban(input: String): String =
-        normalizeIban(input).take(34).chunked(4).joinToString(" ")
+        normalizeIban(input).take(MAX_IBAN).chunked(4).joinToString(" ")
 
     /** Prüft Aufbau und Prüfziffer (Modulo 97) der IBAN. */
     fun isValidIban(input: String): Boolean {
@@ -55,8 +59,8 @@ object SepaQr {
 
         val rearranged = iban.substring(4) + iban.substring(0, 4)
         var remainder = 0
-        for (c in rearranged) {
-            val value = if (c in '0'..'9') c - '0' else c - 'A' + 10
+        for (char in rearranged) {
+            val value = if (char in '0'..'9') char - '0' else char - 'A' + 10
             remainder = if (value >= 10) {
                 (remainder * 100 + value) % 97
             } else {
@@ -78,34 +82,39 @@ object SepaQr {
             .replace(" ", "")
             .replace("\u00A0", "")
             .replace("€", "")
-            .replace(",", ".")
+            .replace(',', '.')
             .trimEnd('.')
-        if (cleaned.isEmpty()) return null
         if (!AMOUNT_PATTERN.matches(cleaned)) return null
 
-        val value = cleaned.toBigDecimalOrNull() ?: return null
-        val cents = value.movePointRight(2).setScale(0, RoundingMode.UNNECESSARY).toLong()
-        if (cents <= 0L || cents > MAX_AMOUNT_CENTS) return null
-        return cents
+        val cents = cleaned.toBigDecimalOrNull()
+            ?.movePointRight(2)
+            ?.setScale(0, RoundingMode.UNNECESSARY)
+            ?.toLong()
+            ?: return null
+        return cents.takeIf { it in 1..MAX_AMOUNT_CENTS }
     }
 
-    fun amountError(input: String): String? {
-        if (input.isBlank()) return "Required"
-        val cents = parseAmountToCents(input) ?: return "Enter an amount from 0.01 to 999999.99"
-        return if (cents <= 0L || cents > MAX_AMOUNT_CENTS) {
-            "Enter an amount from 0.01 to 999999.99"
-        } else {
-            null
-        }
+    fun amountError(input: String): String? = when {
+        input.isBlank() -> "Required"
+        parseAmountToCents(input) == null -> "Enter an amount from $AMOUNT_RANGE"
+        else -> null
     }
+
+    /** Betrag mit zwei Nachkommastellen, z. B. "12.50". */
+    private fun plainAmount(cents: Long): String =
+        BigDecimal(cents)
+            .movePointLeft(2)
+            .setScale(2, RoundingMode.UNNECESSARY)
+            .toPlainString()
 
     /** Betrag im Code-Format, z. B. "EUR12.50". */
-    fun formatCentsForCode(cents: Long): String =
-        "EUR" + BigDecimal(cents).movePointLeft(2).setScale(2, RoundingMode.UNNECESSARY).toPlainString()
+    fun formatCentsForCode(cents: Long): String = "EUR" + plainAmount(cents)
 
     /** Betrag für die Anzeige, z. B. "€12.50". */
-    fun formatCentsForDisplay(cents: Long): String =
-        "€" + BigDecimal(cents).movePointLeft(2).setScale(2, RoundingMode.UNNECESSARY).toPlainString()
+    fun formatCentsForDisplay(cents: Long): String = "€" + plainAmount(cents)
+
+    /** Betrag für ein Eingabefeld, z. B. "12.50". */
+    fun formatCentsForInput(cents: Long): String = plainAmount(cents)
 
     /** Prüft Name bzw. Verwendungszweck: Pflichtfeld, Länge und zulässige Zeichen. */
     fun textError(value: String, maxLength: Int): String? {
@@ -131,7 +140,7 @@ object SepaQr {
             "SCT",
             "", // BIC ist optional
             sanitize(recipientName, MAX_NAME),
-            normalizeIban(iban),
+            normalizeIban(iban).take(MAX_IBAN),
             formatCentsForCode(cents),
             "", // Zweck-Code, nicht genutzt
             "", // strukturierte Referenz, nicht genutzt

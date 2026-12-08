@@ -15,7 +15,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 
 /** Liefert die Liste mit dem Eintrag an [from] an der Position [to]. */
@@ -98,7 +97,7 @@ fun Modifier.reorderable(
     index: Int,
     itemCount: Int,
     state: ReorderState,
-    spacing: Dp = 12.dp,
+    spacing: Dp = LIST_SPACING,
 ): Modifier {
     val spacingPx = with(LocalDensity.current) { spacing.toPx() }
     var heightPx by remember { mutableIntStateOf(0) }

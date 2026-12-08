@@ -4,18 +4,33 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -24,7 +39,98 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.sepaqr.pay.sepa.SepaQr
+
+/** Abstand zwischen Listeneinträgen; zugleich die Tauschschwelle beim Verschieben. */
+val LIST_SPACING: Dp = 12.dp
+
+/** Höhe der durchgehenden Buttons am unteren Rand, damit das Touch-Ziel groß genug ist. */
+val BUTTON_HEIGHT: Dp = 56.dp
+
+/**
+ * Rahmen für alle Screens: Titelleiste mit optionalem Zurück-Pfeil und optionalen
+ * Aktionen, darunter der Inhalt mit dem passenden [PaddingValues].
+ *
+ * [tinted] färbt die Leiste wie auf den Listen-Screens ein; Formulare bleiben neutral.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ScreenScaffold(
+    title: String,
+    onBack: (() -> Unit)? = null,
+    tinted: Boolean = false,
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(title) },
+                navigationIcon = {
+                    if (onBack != null) {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        }
+                    }
+                },
+                actions = actions,
+                colors = if (tinted) {
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        actionIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                } else {
+                    TopAppBarDefaults.topAppBarColors()
+                },
+            )
+        },
+        content = content,
+    )
+}
+
+/**
+ * Aufbau eines Formulars: scrollbarer Inhalt, darunter Abbrechen/Bestätigen und ein
+ * kurzer Hinweistext. Der Inhalt liefert nur die Eingabefelder.
+ */
+@Composable
+fun FormScaffold(
+    title: String,
+    hint: String,
+    onCancel: () -> Unit,
+    onConfirm: () -> Unit,
+    cancelLabel: String = "Cancel",
+    confirmLabel: String = "Save",
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    ScreenScaffold(title = title, onBack = onCancel) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            content()
+            FormActions(
+                modifier = Modifier.navigationBarsPadding().padding(top = 12.dp),
+                cancelLabel = cancelLabel,
+                confirmLabel = confirmLabel,
+                onCancel = onCancel,
+                onConfirm = onConfirm,
+            )
+            Text(
+                text = hint,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
 
 /**
  * Zeigt die IBAN in Vierergruppen an, ohne die Leerzeichen in den Text zu schreiben.
@@ -36,7 +142,8 @@ import androidx.compose.ui.unit.dp
  */
 private class IbanOffsetMapping(private val length: Int) : OffsetMapping {
 
-    private val shownLength = length + if (length <= 4) 0 else (length - 1) / 4
+    /** Länge der Anzeige inklusive der Trenner. */
+    private val shownLength = length + (length - 1).coerceAtLeast(0) / 4
 
     override fun originalToTransformed(offset: Int): Int {
         val original = offset.coerceIn(0, length)
@@ -45,13 +152,13 @@ private class IbanOffsetMapping(private val length: Int) : OffsetMapping {
 
     override fun transformedToOriginal(offset: Int): Int {
         val shown = offset.coerceIn(0, shownLength)
-        val skipped = if (shown <= 4) 0 else (shown - 5) / 5 + 1
-        return (shown - skipped).coerceIn(0, length)
+        val separators = if (shown <= 4) 0 else (shown - 5) / 5 + 1
+        return (shown - separators).coerceIn(0, length)
     }
 }
 
 val IbanVisualTransformation = VisualTransformation { annotated ->
-    val raw = annotated.text.take(34)
+    val raw = annotated.text.take(SepaQr.MAX_IBAN)
     val shown = buildString {
         raw.forEachIndexed { index, char ->
             if (index > 0 && index % 4 == 0) append(' ')
@@ -87,15 +194,17 @@ fun EmptyHint(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun EntryCard(
     title: String,
-    details: List<String>,
     onOpen: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    details: List<String> = emptyList(),
 ) {
     Card(modifier = modifier.fillMaxWidth().clickable(onClick = onOpen)) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 4.dp),
         ) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
             details.forEach { detail ->
@@ -112,7 +221,9 @@ fun EntryCard(
                 TextButton(onClick = onEdit) { Text("Edit") }
                 TextButton(
                     onClick = onDelete,
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error,
+                    ),
                 ) { Text("Delete") }
             }
         }
@@ -136,9 +247,24 @@ fun DeleteDialog(title: String, message: String, onConfirm: () -> Unit, onDismis
     )
 }
 
+/** Durchgehender Aktionsbutton am unteren Rand einer Liste. */
+@Composable
+fun WideButton(text: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(16.dp)
+            .height(BUTTON_HEIGHT),
+    ) {
+        Text(text)
+    }
+}
+
 /** Abbrechen/Speichern bzw. Zurück/Weiter am unteren Rand eines Formulars. */
 @Composable
-fun FormActions(
+private fun FormActions(
     modifier: Modifier = Modifier,
     cancelLabel: String,
     confirmLabel: String,
