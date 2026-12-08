@@ -11,6 +11,7 @@ are in English and live in `fastlane/metadata/android/en-US/`.
 | `README.md` | project description for GitHub |
 | `fastlane/metadata/android/en-US/` | title, short and full description, changelog, 512×512 icon |
 | `fdroid/com.sepaqr.pay.yml` | build recipe to copy into `fdroiddata` |
+| `fdroid/MERGE_REQUEST.md` | ready-to-paste title and description for the merge request |
 | `.github/workflows/build.yml` | CI: builds the debug APK on every push and pull request |
 | `.github/workflows/release.yml` | builds and attaches a signed APK for every `v*` tag |
 | `keystore.properties.example` | template for local release signing |
@@ -93,7 +94,8 @@ app has no network permission.
 4. Run the checks if you have the tools installed:
    `fdroid lint com.sepaqr.pay.yml` and `fdroid build --verbose com.sepaqr.pay.yml`.
 5. Commit, push to your fork and open a merge request against `fdroiddata` that adds the
-   file. The title is usually `New app: SEPAQR Pay`.
+   file. The title and the description are ready to paste in
+   [`fdroid/MERGE_REQUEST.md`](fdroid/MERGE_REQUEST.md).
 6. Answer the reviewer questions. The first review takes a few weeks; after the merge the
    app appears in the F-Droid repository with the next index update.
 
