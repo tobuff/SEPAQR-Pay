@@ -6,10 +6,6 @@ SEPAQR Pay lets you create QR codes for bank transfers that can be scanned with 
 
 No typing out long IBANs. No mistakes when copying payment details. Just scan and pay.
 
-| Accounts | QR code |
-|:---:|:---:|
-| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="280" alt="List of saved accounts"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="280" alt="Full-screen QR code with the payment summary"> |
-
 ## Features
 
 - **Create payment QR codes** – Generate QR codes for SEPA bank transfers (GiroCode).
@@ -19,6 +15,10 @@ No typing out long IBANs. No mistakes when copying payment details. Just scan an
 - **Easy to check** – The QR code displays a summary of the payment details, so you can verify them before someone scans it.
 - **Full-screen display** – Show your QR code clearly on your phone, with maximum screen brightness and the screen kept awake.
 - **Light and dark themes** – Choose the appearance that suits you.
+
+| Accounts | QR code |
+|:---:|:---:|
+| <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.jpg" width="280" alt="List of saved accounts"> | <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.jpg" width="280" alt="Full-screen QR code with the payment summary"> |
 
 ## Simple to use
 
@@ -60,12 +60,24 @@ cd SEPAQR-Pay
 ./gradlew assembleDebug
 ```
 
-The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. With a connected device or emulator, `./gradlew installDebug` installs it directly.
+The APK can be found in:
+
+```text
+app/build/outputs/apk/debug/
+```
+
+## Technical details
+
+- Language: Kotlin
+- UI: Jetpack Compose
+- Minimum Android version: Android 8.0 (API 26)
+- QR code generation: ZXing
+- Payment format: EPC069-12 (SEPA Credit Transfer)
 
 ## License
 
-GNU General Public License v3.0 or later – see [LICENSE](LICENSE).
+See [LICENSE](LICENSE) for license information.
 
 ## Disclaimer
 
-The app only creates the code. Whether a bank accepts it and which data it takes over is decided by the respective banking app. Always check amount and recipient in the banking app before sending.
+SEPAQR Pay is an independent project and is not affiliated with any bank or payment service provider. Always check the displayed payment details before confirming a transfer.
